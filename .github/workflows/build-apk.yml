@@ -18,9 +18,11 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.0'
-          channel: stable
+          channel: 'stable'
           cache: true
+
+      - name: Generate Android platform files
+        run: flutter create --project-name school_management --platforms=android .
 
       - run: flutter pub get
       - run: flutter build apk --release
