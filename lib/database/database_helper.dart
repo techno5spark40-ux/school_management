@@ -16,7 +16,6 @@ class DatabaseHelper {
   Future<Database> _initDB(String filePath) async {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, filePath);
-
     return await openDatabase(
       path,
       version: 1,
@@ -25,7 +24,7 @@ class DatabaseHelper {
   }
 
   Future<void> _createDB(Database db, int version) async {
-    // Students টেবিল
+    // ================= STUDENTS টেবিল =================
     await db.execute('''
       CREATE TABLE students (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -44,27 +43,33 @@ class DatabaseHelper {
         admission_date TEXT,
         previous_school TEXT,
         father_name TEXT,
+        father_number TEXT,
         father_occupation TEXT,
+        father_nid TEXT,
         mother_name TEXT,
+        mother_number TEXT,
         mother_occupation TEXT,
-        parents_nid TEXT,
-        local_guardian TEXT,
-        phone TEXT,
-        whatsapp TEXT,
+        mother_nid TEXT,
+        guardian_name TEXT,
+        guardian_number TEXT,
+        whatsapp_number TEXT,
+        imo_number TEXT,
         email TEXT,
         facebook_id TEXT,
+        instagram_id TEXT,
+        tiktok_id TEXT,
+        bkash_number TEXT,
+        rocket_number TEXT,
+        nogod_number TEXT,
         present_address TEXT,
         permanent_address TEXT,
-        emergency_contact TEXT,
-        health_issue TEXT,
-        transport TEXT,
         status TEXT DEFAULT 'Active',
         updated_at TEXT NOT NULL,
         is_dirty INTEGER DEFAULT 1
       )
     ''');
 
-    // Teachers টেবিল
+    // ================= TEACHERS টেবিল =================
     await db.execute('''
       CREATE TABLE teachers (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -82,14 +87,19 @@ class DatabaseHelper {
         joining_date TEXT,
         qualification TEXT,
         experience TEXT,
-        phone TEXT,
-        whatsapp TEXT,
+        phone_number TEXT,
+        whatsapp_number TEXT,
+        imo_number TEXT,
         email TEXT,
         facebook_id TEXT,
+        instagram_id TEXT,
+        tiktok_id TEXT,
+        bkash_number TEXT,
+        rocket_number TEXT,
+        nogod_number TEXT,
         present_address TEXT,
         permanent_address TEXT,
-        emergency_contact TEXT,
-        bank_mobile_banking TEXT,
+        bank_account_number TEXT,
         status TEXT DEFAULT 'Active',
         updated_at TEXT NOT NULL,
         is_dirty INTEGER DEFAULT 1
@@ -97,7 +107,7 @@ class DatabaseHelper {
     ''');
   }
 
-  // ============ STUDENT CRUD ============
+  // ================= STUDENT CRUD =================
   Future<int> insertStudent(Map<String, dynamic> row) async {
     final db = await database;
     return db.insert('students', row, conflictAlgorithm: ConflictAlgorithm.replace);
@@ -128,6 +138,16 @@ class DatabaseHelper {
     return rows.isEmpty ? null : rows.first;
   }
 
+  Future<Map<String, dynamic>?> findStudentByNameOrId(String input) async {
+    final db = await database;
+    final rows = await db.query(
+      'students',
+      where: 'LOWER(student_id) = ? OR LOWER(name) = ?',
+      whereArgs: [input.toLowerCase(), input.toLowerCase()],
+    );
+    return rows.isEmpty ? null : rows.first;
+  }
+
   Future<int> updateStudent(Map<String, dynamic> row) async {
     final db = await database;
     return db.update(
@@ -151,7 +171,7 @@ class DatabaseHelper {
     return Sqflite.firstIntValue(result) ?? 0;
   }
 
-  // ============ TEACHER CRUD ============
+  // ================= TEACHER CRUD =================
   Future<int> insertTeacher(Map<String, dynamic> row) async {
     final db = await database;
     return db.insert('teachers', row, conflictAlgorithm: ConflictAlgorithm.replace);
@@ -178,6 +198,16 @@ class DatabaseHelper {
       'teachers',
       where: 'teacher_id = ?',
       whereArgs: [teacherId],
+    );
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  Future<Map<String, dynamic>?> findTeacherByNameOrId(String input) async {
+    final db = await database;
+    final rows = await db.query(
+      'teachers',
+      where: 'LOWER(teacher_id) = ? OR LOWER(name) = ?',
+      whereArgs: [input.toLowerCase(), input.toLowerCase()],
     );
     return rows.isEmpty ? null : rows.first;
   }
