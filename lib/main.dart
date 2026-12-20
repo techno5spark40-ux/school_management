@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'screens/student_list_screen.dart';
 
 void main() {
   runApp(const SchoolApp());
@@ -34,7 +35,6 @@ class _LoginScreenState extends State<LoginScreen> {
   String _selectedRole = 'Student';
   String? _errorText;
 
-  // ডেমো ডেটা (পরে SQLite থেকে আসবে)
   final Map<String, List<String>> _demoData = {
     'Student': ['STU001', 'রহিম উদ্দিন', 'করিম আহমেদ'],
     'Teacher': ['TCH001', 'ফাতেমা বেগম', 'আব্দুল করিম'],
@@ -60,16 +60,23 @@ class _LoginScreenState extends State<LoginScreen> {
 
     setState(() => _errorText = null);
 
-    // সফল লগইন → ড্যাশবোর্ডে যান (পরে আসল স্ক্রিন বানাব)
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => DashboardPlaceholder(
-          role: _selectedRole,
-          username: input,
+    // Admin হলে সরাসরি Student List Screen-এ যান
+    if (_selectedRole == 'Admin') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const StudentListScreen()),
+      );
+    } else {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => DashboardPlaceholder(
+            role: _selectedRole,
+            username: input,
+          ),
         ),
-      ),
-    );
+      );
+    }
   }
 
   @override
@@ -82,7 +89,6 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // লোগো/আইকন
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -96,8 +102,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-
-                // শিরোনাম
                 const Text(
                   'স্কুল ম্যানেজমেন্ট',
                   style: TextStyle(
@@ -114,8 +118,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 32),
-
-                // রোল নির্বাচন
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   decoration: BoxDecoration(
@@ -153,8 +155,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-
-                // ইনপুট ফিল্ড
                 TextField(
                   controller: _controller,
                   textInputAction: TextInputAction.done,
@@ -171,8 +171,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-
-                // লগইন বাটন
                 SizedBox(
                   width: double.infinity,
                   height: 50,
@@ -195,8 +193,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                 ),
                 const SizedBox(height: 16),
-
-                // ডেমো তথ্য
                 Text(
                   'ডেমো: STU001 / TCH001 / ADMIN',
                   style: TextStyle(
