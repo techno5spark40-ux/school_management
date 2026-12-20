@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../database/database_helper.dart';
+import 'student_form_screen.dart';
 
 class StudentListScreen extends StatefulWidget {
   const StudentListScreen({super.key});
@@ -27,10 +28,55 @@ class _StudentListScreenState extends State<StudentListScreen> {
     final data = _searchQuery.isEmpty
         ? await _db.getAllStudents()
         : await _db.searchStudents(_searchQuery);
+    if (!mounted) return;
     setState(() {
       _students = data;
       _loading = false;
     });
+  }
+
+  Future<void> _openForm({Map<String, dynamic>? existing}) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => StudentFormScreen(existing: existing),
+      ),
+    );
+    if (result == true) {
+      _loadStudents();
+    }
+  }
+
+  Future<void> _confirmDelete(Map<String, dynamic> student) async {
+    final name = student['name'] ?? '';
+    final sid = student['student_id'] ?? '';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('মুছে ফেলবেন?'),
+        content: Text('"$name" ($sid) স্থায়ীভাবে মুছে যাবে।'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('না'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('হ্যাঁ, মুছুন'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      await _db.deleteStudent(sid);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$name মুছে ফেলা হয়েছে')),
+      );
+      _loadStudents();
+    }
   }
 
   @override
@@ -131,54 +177,71 @@ class _StudentListScreenState extends State<StudentListScreen> {
 
                             return Card(
                               margin: const EdgeInsets.symmetric(vertical: 6),
-                              child: ListTile(
-                                leading: CircleAvatar(
-                                  backgroundColor: isActive
-                                      ? Colors.indigo.shade100
-                                      : Colors.grey.shade300,
-                                  child: Text(
-                                    name.isNotEmpty ? name[0].toUpperCase() : '?',
-                                    style: TextStyle(
-                                      color: isActive
-                                          ? Colors.indigo.shade700
-                                          : Colors.grey.shade700,
-                                      fontWeight: FontWeight.bold,
+                              child: InkWell(
+                                onTap: () => _openForm(existing: s),
+                                borderRadius: BorderRadius.circular(12),
+                                child: ListTile(
+                                  leading: CircleAvatar(
+                                    backgroundColor: isActive
+                                        ? Colors.indigo.shade100
+                                        : Colors.grey.shade300,
+                                    child: Text(
+                                      name.isNotEmpty
+                                          ? name[0].toUpperCase()
+                                          : '?',
+                                      style: TextStyle(
+                                        color: isActive
+                                            ? Colors.indigo.shade700
+                                            : Colors.grey.shade700,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                title: Text(
-                                  name,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                subtitle: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('ID: $sid${cls.isNotEmpty ? '  •  ক্লাস: $cls' : ''}'),
-                                    if (phone.isNotEmpty) Text('📞 $phone'),
-                                  ],
-                                ),
-                                trailing: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isActive
-                                        ? Colors.green.shade50
-                                        : Colors.red.shade50,
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    isActive ? 'সক্রিয়' : 'নিষ্ক্রিয়',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
-                                      color: isActive
-                                          ? Colors.green.shade700
-                                          : Colors.red.shade700,
+                                  title: Text(
+                                    name,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
                                     ),
+                                  ),
+                                  subtitle: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'ID: $sid${cls.isNotEmpty ? '  •  ক্লাস: $cls' : ''}',
+                                      ),
+                                      if (phone.isNotEmpty) Text('📞 $phone'),
+                                    ],
+                                  ),
+                                  trailing: PopupMenuButton<String>(
+                                    onSelected: (action) {
+                                      if (action == 'edit') {
+                                        _openForm(existing: s);
+                                      } else if (action == 'delete') {
+                                        _confirmDelete(s);
+                                      }
+                                    },
+                                    itemBuilder: (_) => [
+                                      const PopupMenuItem(
+                                        value: 'edit',
+                                        child: Row(
+                                          children: [
+                                            Icon(Icons.edit, size: 18),
+                                            SizedBox(width: 8),
+                                            Text('এডিট'),
+                                          ],
+                                        ),
+                                      ),
+                                      const PopupMenuItem(
+                                        value: 'delete',
+                                        child: Row(
+                                          children: [
+                                            Icon(Icons.delete, size: 18, color: Colors.red),
+                                            SizedBox(width: 8),
+                                            Text('মুছুন', style: TextStyle(color: Colors.red)),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
@@ -190,14 +253,7 @@ class _StudentListScreenState extends State<StudentListScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('পরের ধাপে ফর্ম বানাব'),
-              duration: Duration(seconds: 1),
-            ),
-          );
-        },
+        onPressed: () => _openForm(),
         icon: const Icon(Icons.add),
         label: const Text('নতুন ছাত্র'),
         backgroundColor: Colors.indigo,
