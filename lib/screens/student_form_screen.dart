@@ -22,20 +22,26 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
   final _roll = TextEditingController();
   final _previousSchool = TextEditingController();
   final _fatherName = TextEditingController();
+  final _fatherNumber = TextEditingController();
   final _fatherOcc = TextEditingController();
+  final _fatherNid = TextEditingController();
   final _motherName = TextEditingController();
+  final _motherNumber = TextEditingController();
   final _motherOcc = TextEditingController();
-  final _parentsNid = TextEditingController();
-  final _localGuardian = TextEditingController();
-  final _phone = TextEditingController();
+  final _motherNid = TextEditingController();
+  final _guardianName = TextEditingController();
+  final _guardianNumber = TextEditingController();
   final _whatsapp = TextEditingController();
+  final _imo = TextEditingController();
   final _email = TextEditingController();
   final _facebook = TextEditingController();
+  final _instagram = TextEditingController();
+  final _tiktok = TextEditingController();
+  final _bkash = TextEditingController();
+  final _rocket = TextEditingController();
+  final _nogod = TextEditingController();
   final _presentAddr = TextEditingController();
   final _permanentAddr = TextEditingController();
-  final _emergency = TextEditingController();
-  final _health = TextEditingController();
-  final _transport = TextEditingController();
 
   String? _gender;
   String? _bloodGroup;
@@ -69,20 +75,26 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
       _roll.text = s['roll'] ?? '';
       _previousSchool.text = s['previous_school'] ?? '';
       _fatherName.text = s['father_name'] ?? '';
+      _fatherNumber.text = s['father_number'] ?? '';
       _fatherOcc.text = s['father_occupation'] ?? '';
+      _fatherNid.text = s['father_nid'] ?? '';
       _motherName.text = s['mother_name'] ?? '';
+      _motherNumber.text = s['mother_number'] ?? '';
       _motherOcc.text = s['mother_occupation'] ?? '';
-      _parentsNid.text = s['parents_nid'] ?? '';
-      _localGuardian.text = s['local_guardian'] ?? '';
-      _phone.text = s['phone'] ?? '';
-      _whatsapp.text = s['whatsapp'] ?? '';
+      _motherNid.text = s['mother_nid'] ?? '';
+      _guardianName.text = s['guardian_name'] ?? '';
+      _guardianNumber.text = s['guardian_number'] ?? '';
+      _whatsapp.text = s['whatsapp_number'] ?? '';
+      _imo.text = s['imo_number'] ?? '';
       _email.text = s['email'] ?? '';
       _facebook.text = s['facebook_id'] ?? '';
+      _instagram.text = s['instagram_id'] ?? '';
+      _tiktok.text = s['tiktok_id'] ?? '';
+      _bkash.text = s['bkash_number'] ?? '';
+      _rocket.text = s['rocket_number'] ?? '';
+      _nogod.text = s['nogod_number'] ?? '';
       _presentAddr.text = s['present_address'] ?? '';
       _permanentAddr.text = s['permanent_address'] ?? '';
-      _emergency.text = s['emergency_contact'] ?? '';
-      _health.text = s['health_issue'] ?? '';
-      _transport.text = s['transport'] ?? '';
       _gender = s['gender'];
       _bloodGroup = s['blood_group'];
       _religion = s['religion'];
@@ -94,20 +106,15 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
     }
   }
 
-  Future<void> _pickDate(TextEditingController c, {bool isAdmission = false}) async {
-    final now = DateTime.now();
+  Future<void> _pickDate(TextEditingController c) async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: now,
+      initialDate: DateTime.now(),
       firstDate: DateTime(1950),
       lastDate: DateTime(2100),
     );
     if (picked != null) {
-      final formatted = DateFormat('yyyy-MM-dd').format(picked);
-      setState(() {
-        c.text = formatted;
-        if (isAdmission) _admissionDate = formatted;
-      });
+      c.text = DateFormat('yyyy-MM-dd').format(picked);
     }
   }
 
@@ -115,7 +122,6 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _saving = true);
-
     final now = DateTime.now().toIso8601String();
     final data = {
       'student_id': _studentId.text.trim(),
@@ -132,20 +138,26 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
       'admission_date': _admissionDate,
       'previous_school': _previousSchool.text.trim(),
       'father_name': _fatherName.text.trim(),
+      'father_number': _fatherNumber.text.trim(),
       'father_occupation': _fatherOcc.text.trim(),
+      'father_nid': _fatherNid.text.trim(),
       'mother_name': _motherName.text.trim(),
+      'mother_number': _motherNumber.text.trim(),
       'mother_occupation': _motherOcc.text.trim(),
-      'parents_nid': _parentsNid.text.trim(),
-      'local_guardian': _localGuardian.text.trim(),
-      'phone': _phone.text.trim(),
-      'whatsapp': _whatsapp.text.trim(),
+      'mother_nid': _motherNid.text.trim(),
+      'guardian_name': _guardianName.text.trim(),
+      'guardian_number': _guardianNumber.text.trim(),
+      'whatsapp_number': _whatsapp.text.trim(),
+      'imo_number': _imo.text.trim(),
       'email': _email.text.trim(),
       'facebook_id': _facebook.text.trim(),
+      'instagram_id': _instagram.text.trim(),
+      'tiktok_id': _tiktok.text.trim(),
+      'bkash_number': _bkash.text.trim(),
+      'rocket_number': _rocket.text.trim(),
+      'nogod_number': _nogod.text.trim(),
       'present_address': _presentAddr.text.trim(),
       'permanent_address': _permanentAddr.text.trim(),
-      'emergency_contact': _emergency.text.trim(),
-      'health_issue': _health.text.trim(),
-      'transport': _transport.text.trim(),
       'status': _status,
       'updated_at': now,
       'is_dirty': 1,
@@ -177,20 +189,26 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
     _roll.dispose();
     _previousSchool.dispose();
     _fatherName.dispose();
+    _fatherNumber.dispose();
     _fatherOcc.dispose();
+    _fatherNid.dispose();
     _motherName.dispose();
+    _motherNumber.dispose();
     _motherOcc.dispose();
-    _parentsNid.dispose();
-    _localGuardian.dispose();
-    _phone.dispose();
+    _motherNid.dispose();
+    _guardianName.dispose();
+    _guardianNumber.dispose();
     _whatsapp.dispose();
+    _imo.dispose();
     _email.dispose();
     _facebook.dispose();
+    _instagram.dispose();
+    _tiktok.dispose();
+    _bkash.dispose();
+    _rocket.dispose();
+    _nogod.dispose();
     _presentAddr.dispose();
     _permanentAddr.dispose();
-    _emergency.dispose();
-    _health.dispose();
-    _transport.dispose();
     super.dispose();
   }
 
@@ -210,7 +228,7 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
     );
   }
 
-  Widget _dropdown(String label, String? value, List<String> items, ValueChanged<String?> onChanged, {bool required = false}) {
+  Widget _dropdown(String label, String? value, List<String> items, ValueChanged<String?> onChanged) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: DropdownButtonFormField<String>(
@@ -222,18 +240,17 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
         ),
-        validator: required ? (v) => v == null ? '$label নির্বাচন করুন' : null : null,
       ),
     );
   }
 
   Widget _sectionTitle(String title) {
     return Padding(
-      padding: const EdgeInsets.only(top: 16, bottom: 4),
+      padding: const EdgeInsets.only(top: 20, bottom: 6),
       child: Text(
         title,
         style: TextStyle(
-          fontSize: 16,
+          fontSize: 17,
           fontWeight: FontWeight.bold,
           color: Colors.indigo.shade700,
         ),
@@ -256,7 +273,7 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
           children: [
             // ===== মৌলিক তথ্য =====
             _sectionTitle('মৌলিক তথ্য'),
-            _field('Student ID *', _studentId, hint: 'যেমন: STU001', keyboard: TextInputType.text),
+            _field('Student ID *', _studentId, hint: 'যেমন: STU001'),
             _field('নাম *', _name),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
@@ -311,26 +328,32 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
             // ===== পারিবারিক তথ্য =====
             _sectionTitle('পারিবারিক তথ্য'),
             _field('পিতার নাম', _fatherName),
+            _field('পিতার নম্বর', _fatherNumber, keyboard: TextInputType.phone),
             _field('পিতার পেশা', _fatherOcc),
+            _field('পিতার NID', _fatherNid, keyboard: TextInputType.number),
             _field('মাতার নাম', _motherName),
+            _field('মাতার নম্বর', _motherNumber, keyboard: TextInputType.phone),
             _field('মাতার পেশা', _motherOcc),
-            _field('পিতা-মাতার NID', _parentsNid, keyboard: TextInputType.number),
-            _field('স্থানীয় অভিভাবক', _localGuardian),
+            _field('মাতার NID', _motherNid, keyboard: TextInputType.number),
+            _field('অভিভাবকের নাম', _guardianName),
+            _field('অভিভাবকের নম্বর', _guardianNumber, keyboard: TextInputType.phone),
 
             // ===== যোগাযোগ =====
             _sectionTitle('যোগাযোগ'),
-            _field('ফোন', _phone, keyboard: TextInputType.phone),
-            _field('WhatsApp', _whatsapp, keyboard: TextInputType.phone),
+            _field('WhatsApp নম্বর', _whatsapp, keyboard: TextInputType.phone),
+            _field('Imo নম্বর', _imo, keyboard: TextInputType.phone),
             _field('ইমেইল', _email, keyboard: TextInputType.emailAddress),
             _field('Facebook ID', _facebook),
+            _field('Instagram ID', _instagram),
+            _field('TikTok ID', _tiktok),
+
+            // ===== আর্থিক ও ঠিকানা =====
+            _sectionTitle('আর্থিক ও ঠিকানা'),
+            _field('Bkash নম্বর', _bkash, keyboard: TextInputType.phone),
+            _field('Rocket নম্বর', _rocket, keyboard: TextInputType.phone),
+            _field('Nagad নম্বর', _nogod, keyboard: TextInputType.phone),
             _field('বর্তমান ঠিকানা', _presentAddr),
             _field('স্থায়ী ঠিকানা', _permanentAddr),
-            _field('ইমার্জেন্সি কন্ট্যাক্ট', _emergency, keyboard: TextInputType.phone),
-
-            // ===== অন্যান্য =====
-            _sectionTitle('অন্যান্য'),
-            _field('স্বাস্থ্য সমস্যা (যদি থাকে)', _health),
-            _field('যাতায়াত', _transport, hint: 'যেমন: স্কুল বাস, নিজস্ব'),
             _dropdown('স্ট্যাটাস', _status, ['Active', 'Inactive'], (v) => setState(() => _status = v)),
 
             const SizedBox(height: 24),
