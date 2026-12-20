@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'screens/student_list_screen.dart';
+import 'screens/teacher_list_screen.dart';
 
 void main() {
   runApp(const SchoolApp());
@@ -60,11 +61,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
     setState(() => _errorText = null);
 
-    // Admin হলে সরাসরি Student List Screen-এ যান
     if (_selectedRole == 'Admin') {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const StudentListScreen()),
+        MaterialPageRoute(builder: (_) => const AdminHomeScreen()),
       );
     } else {
       Navigator.push(
@@ -203,6 +203,82 @@ class _LoginScreenState extends State<LoginScreen> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+// ================= ADMIN HOME =================
+class AdminHomeScreen extends StatelessWidget {
+  const AdminHomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Admin হোম'),
+        backgroundColor: Colors.indigo,
+        foregroundColor: Colors.white,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: GridView.count(
+          crossAxisCount: 2,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+          children: [
+            _menuCard(
+              context,
+              icon: Icons.people,
+              label: 'ছাত্র তালিকা',
+              color: Colors.indigo,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const StudentListScreen()),
+              ),
+            ),
+            _menuCard(
+              context,
+              icon: Icons.person,
+              label: 'শিক্ষক তালিকা',
+              color: Colors.teal,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const TeacherListScreen()),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _menuCard(
+    BuildContext context, {
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Card(
+      elevation: 2,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 64, color: color),
+            const SizedBox(height: 12),
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
         ),
       ),
     );
