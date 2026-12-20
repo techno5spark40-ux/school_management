@@ -26,83 +26,83 @@ class DatabaseHelper {
   Future<void> _createDB(Database db, int version) async {
     // ================= STUDENTS টেবিল =================
     await db.execute('''
-      CREATE TABLE students (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        student_id TEXT UNIQUE NOT NULL,
-        name TEXT NOT NULL,
-        photo_path TEXT,
-        dob TEXT,
-        gender TEXT,
-        blood_group TEXT,
-        religion TEXT,
-        birth_reg_no TEXT,
-        class_name TEXT,
-        section TEXT,
-        roll TEXT,
-        group_name TEXT,
-        admission_date TEXT,
-        previous_school TEXT,
-        father_name TEXT,
-        father_number TEXT,
-        father_occupation TEXT,
-        father_nid TEXT,
-        mother_name TEXT,
-        mother_number TEXT,
-        mother_occupation TEXT,
-        mother_nid TEXT,
-        guardian_name TEXT,
-        guardian_number TEXT,
-        whatsapp_number TEXT,
-        imo_number TEXT,
-        email TEXT,
-        facebook_id TEXT,
-        instagram_id TEXT,
-        tiktok_id TEXT,
-        bkash_number TEXT,
-        rocket_number TEXT,
-        nogod_number TEXT,
-        present_address TEXT,
-        permanent_address TEXT,
-        status TEXT DEFAULT 'Active',
-        updated_at TEXT NOT NULL,
-        is_dirty INTEGER DEFAULT 1
+      CREATE TABLE STUDENTS (
+        ID INTEGER PRIMARY KEY AUTOINCREMENT,
+        STUDENT_ID TEXT UNIQUE NOT NULL,
+        NAME TEXT NOT NULL,
+        PHOTO_PATH TEXT,
+        DOB TEXT,
+        GENDER TEXT,
+        BLOOD_GROUP TEXT,
+        RELIGION TEXT,
+        BIRTH_REG_NO TEXT,
+        CLASS_NAME TEXT,
+        SECTION TEXT,
+        ROLL TEXT,
+        GROUP_NAME TEXT,
+        ADMISSION_DATE TEXT,
+        PREVIOUS_SCHOOL TEXT,
+        FATHER_NAME TEXT,
+        FATHER_NUMBER TEXT,
+        FATHER_OCCUPATION TEXT,
+        FATHER_NID TEXT,
+        MOTHER_NAME TEXT,
+        MOTHER_NUMBER TEXT,
+        MOTHER_OCCUPATION TEXT,
+        MOTHER_NID TEXT,
+        GUARDIAN_NAME TEXT,
+        GUARDIAN_NUMBER TEXT,
+        WHATSAPP_NUMBER TEXT,
+        IMO_NUMBER TEXT,
+        EMAIL TEXT,
+        FACEBOOK_ID TEXT,
+        INSTAGRAM_ID TEXT,
+        TIKTOK_ID TEXT,
+        BKASH_NUMBER TEXT,
+        ROCKET_NUMBER TEXT,
+        NOGOD_NUMBER TEXT,
+        PRESENT_ADDRESS TEXT,
+        PERMANENT_ADDRESS TEXT,
+        STATUS TEXT DEFAULT 'Active',
+        UPDATED_AT TEXT NOT NULL,
+        IS_DIRTY INTEGER DEFAULT 1
       )
     ''');
 
     // ================= TEACHERS টেবিল =================
     await db.execute('''
-      CREATE TABLE teachers (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        teacher_id TEXT UNIQUE NOT NULL,
-        name TEXT NOT NULL,
-        photo_path TEXT,
-        dob TEXT,
-        gender TEXT,
-        blood_group TEXT,
-        nid_no TEXT,
-        marital_status TEXT,
-        designation TEXT,
-        subjects TEXT,
-        class_teacher_of TEXT,
-        joining_date TEXT,
-        qualification TEXT,
-        experience TEXT,
-        phone_number TEXT,
-        whatsapp_number TEXT,
-        imo_number TEXT,
-        email TEXT,
-        facebook_id TEXT,
-        instagram_id TEXT,
-        tiktok_id TEXT,
-        bkash_number TEXT,
-        rocket_number TEXT,
-        nogod_number TEXT,
-        present_address TEXT,
-        permanent_address TEXT,
-        bank_account_number TEXT,
-        status TEXT DEFAULT 'Active',
-        updated_at TEXT NOT NULL,
-        is_dirty INTEGER DEFAULT 1
+      CREATE TABLE TEACHERS (
+        ID INTEGER PRIMARY KEY AUTOINCREMENT,
+        TEACHER_ID TEXT UNIQUE NOT NULL,
+        NAME TEXT NOT NULL,
+        PHOTO_PATH TEXT,
+        DOB TEXT,
+        GENDER TEXT,
+        BLOOD_GROUP TEXT,
+        NID_NO TEXT,
+        MARITAL_STATUS TEXT,
+        DESIGNATION TEXT,
+        SUBJECTS TEXT,
+        CLASS_TEACHER_OF TEXT,
+        JOINING_DATE TEXT,
+        QUALIFICATION TEXT,
+        EXPERIENCE TEXT,
+        PHONE_NUMBER TEXT,
+        WHATSAPP_NUMBER TEXT,
+        IMO_NUMBER TEXT,
+        EMAIL TEXT,
+        FACEBOOK_ID TEXT,
+        INSTAGRAM_ID TEXT,
+        TIKTOK_ID TEXT,
+        BKASH_NUMBER TEXT,
+        ROCKET_NUMBER TEXT,
+        NOGOD_NUMBER TEXT,
+        PRESENT_ADDRESS TEXT,
+        PERMANENT_ADDRESS TEXT,
+        BANK_ACCOUNT_NUMBER TEXT,
+        STATUS TEXT DEFAULT 'Active',
+        UPDATED_AT TEXT NOT NULL,
+        IS_DIRTY INTEGER DEFAULT 1
       )
     ''');
   }
@@ -110,29 +110,29 @@ class DatabaseHelper {
   // ================= STUDENT CRUD =================
   Future<int> insertStudent(Map<String, dynamic> row) async {
     final db = await database;
-    return db.insert('students', row, conflictAlgorithm: ConflictAlgorithm.replace);
+    return db.insert('STUDENTS', row, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<List<Map<String, dynamic>>> getAllStudents() async {
     final db = await database;
-    return db.query('students', orderBy: 'name ASC');
+    return db.query('STUDENTS', orderBy: 'NAME ASC');
   }
 
   Future<List<Map<String, dynamic>>> searchStudents(String query) async {
     final db = await database;
     return db.query(
-      'students',
-      where: 'name LIKE ? OR student_id LIKE ? OR class_name LIKE ?',
+      'STUDENTS',
+      where: 'NAME LIKE ? OR STUDENT_ID LIKE ? OR CLASS_NAME LIKE ?',
       whereArgs: ['%$query%', '%$query%', '%$query%'],
-      orderBy: 'name ASC',
+      orderBy: 'NAME ASC',
     );
   }
 
   Future<Map<String, dynamic>?> getStudentById(String studentId) async {
     final db = await database;
     final rows = await db.query(
-      'students',
-      where: 'student_id = ?',
+      'STUDENTS',
+      where: 'STUDENT_ID = ?',
       whereArgs: [studentId],
     );
     return rows.isEmpty ? null : rows.first;
@@ -141,8 +141,8 @@ class DatabaseHelper {
   Future<Map<String, dynamic>?> findStudentByNameOrId(String input) async {
     final db = await database;
     final rows = await db.query(
-      'students',
-      where: 'LOWER(student_id) = ? OR LOWER(name) = ?',
+      'STUDENTS',
+      where: 'LOWER(STUDENT_ID) = ? OR LOWER(NAME) = ?',
       whereArgs: [input.toLowerCase(), input.toLowerCase()],
     );
     return rows.isEmpty ? null : rows.first;
@@ -151,52 +151,52 @@ class DatabaseHelper {
   Future<int> updateStudent(Map<String, dynamic> row) async {
     final db = await database;
     return db.update(
-      'students',
+      'STUDENTS',
       row,
-      where: 'student_id = ?',
-      whereArgs: [row['student_id']],
+      where: 'STUDENT_ID = ?',
+      whereArgs: [row['STUDENT_ID']],
     );
   }
 
   Future<int> deleteStudent(String studentId) async {
     final db = await database;
-    return db.delete('students', where: 'student_id = ?', whereArgs: [studentId]);
+    return db.delete('STUDENTS', where: 'STUDENT_ID = ?', whereArgs: [studentId]);
   }
 
   Future<int> countStudents({String? status}) async {
     final db = await database;
     final result = status == null
-        ? await db.rawQuery('SELECT COUNT(*) as c FROM students')
-        : await db.rawQuery('SELECT COUNT(*) as c FROM students WHERE status = ?', [status]);
+        ? await db.rawQuery('SELECT COUNT(*) as c FROM STUDENTS')
+        : await db.rawQuery('SELECT COUNT(*) as c FROM STUDENTS WHERE STATUS = ?', [status]);
     return Sqflite.firstIntValue(result) ?? 0;
   }
 
   // ================= TEACHER CRUD =================
   Future<int> insertTeacher(Map<String, dynamic> row) async {
     final db = await database;
-    return db.insert('teachers', row, conflictAlgorithm: ConflictAlgorithm.replace);
+    return db.insert('TEACHERS', row, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<List<Map<String, dynamic>>> getAllTeachers() async {
     final db = await database;
-    return db.query('teachers', orderBy: 'name ASC');
+    return db.query('TEACHERS', orderBy: 'NAME ASC');
   }
 
   Future<List<Map<String, dynamic>>> searchTeachers(String query) async {
     final db = await database;
     return db.query(
-      'teachers',
-      where: 'name LIKE ? OR teacher_id LIKE ? OR designation LIKE ?',
+      'TEACHERS',
+      where: 'NAME LIKE ? OR TEACHER_ID LIKE ? OR DESIGNATION LIKE ?',
       whereArgs: ['%$query%', '%$query%', '%$query%'],
-      orderBy: 'name ASC',
+      orderBy: 'NAME ASC',
     );
   }
 
   Future<Map<String, dynamic>?> getTeacherById(String teacherId) async {
     final db = await database;
     final rows = await db.query(
-      'teachers',
-      where: 'teacher_id = ?',
+      'TEACHERS',
+      where: 'TEACHER_ID = ?',
       whereArgs: [teacherId],
     );
     return rows.isEmpty ? null : rows.first;
@@ -205,8 +205,8 @@ class DatabaseHelper {
   Future<Map<String, dynamic>?> findTeacherByNameOrId(String input) async {
     final db = await database;
     final rows = await db.query(
-      'teachers',
-      where: 'LOWER(teacher_id) = ? OR LOWER(name) = ?',
+      'TEACHERS',
+      where: 'LOWER(TEACHER_ID) = ? OR LOWER(NAME) = ?',
       whereArgs: [input.toLowerCase(), input.toLowerCase()],
     );
     return rows.isEmpty ? null : rows.first;
@@ -215,23 +215,23 @@ class DatabaseHelper {
   Future<int> updateTeacher(Map<String, dynamic> row) async {
     final db = await database;
     return db.update(
-      'teachers',
+      'TEACHERS',
       row,
-      where: 'teacher_id = ?',
-      whereArgs: [row['teacher_id']],
+      where: 'TEACHER_ID = ?',
+      whereArgs: [row['TEACHER_ID']],
     );
   }
 
   Future<int> deleteTeacher(String teacherId) async {
     final db = await database;
-    return db.delete('teachers', where: 'teacher_id = ?', whereArgs: [teacherId]);
+    return db.delete('TEACHERS', where: 'TEACHER_ID = ?', whereArgs: [teacherId]);
   }
 
   Future<int> countTeachers({String? status}) async {
     final db = await database;
     final result = status == null
-        ? await db.rawQuery('SELECT COUNT(*) as c FROM teachers')
-        : await db.rawQuery('SELECT COUNT(*) as c FROM teachers WHERE status = ?', [status]);
+        ? await db.rawQuery('SELECT COUNT(*) as c FROM TEACHERS')
+        : await db.rawQuery('SELECT COUNT(*) as c FROM TEACHERS WHERE STATUS = ?', [status]);
     return Sqflite.firstIntValue(result) ?? 0;
   }
 }

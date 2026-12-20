@@ -48,8 +48,8 @@ class _StudentListScreenState extends State<StudentListScreen> {
   }
 
   Future<void> _confirmDelete(Map<String, dynamic> student) async {
-    final name = student['name'] ?? '';
-    final sid = student['student_id'] ?? '';
+    final name = student['NAME'] ?? '';
+    final sid = student['STUDENT_ID'] ?? '';
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -168,11 +168,11 @@ class _StudentListScreenState extends State<StudentListScreen> {
                           itemCount: _students.length,
                           itemBuilder: (context, index) {
                             final s = _students[index];
-                            final name = s['name'] ?? 'নাম নেই';
-                            final sid = s['student_id'] ?? '';
-                            final cls = s['class_name'] ?? '';
-                            final phone = s['phone'] ?? '';
-                            final status = s['status'] ?? 'Active';
+                            final name = s['NAME'] ?? 'নাম নেই';
+                            final sid = s['STUDENT_ID'] ?? '';
+                            final cls = s['CLASS_NAME'] ?? '';
+                            final phone = s['WHATSAPP_NUMBER'] ?? s['GUARDIAN_NUMBER'] ?? '';
+                            final status = s['STATUS'] ?? 'Active';
                             final isActive = status == 'Active';
 
                             return Card(

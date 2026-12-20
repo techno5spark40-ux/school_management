@@ -14,7 +14,6 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _db = DatabaseHelper.instance;
 
-  // Controllers
   final _studentId = TextEditingController();
   final _name = TextEditingController();
   final _dob = TextEditingController();
@@ -68,41 +67,41 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
     if (widget.existing != null) {
       _isEdit = true;
       final s = widget.existing!;
-      _studentId.text = s['student_id'] ?? '';
-      _name.text = s['name'] ?? '';
-      _dob.text = s['dob'] ?? '';
-      _birthRegNo.text = s['birth_reg_no'] ?? '';
-      _roll.text = s['roll'] ?? '';
-      _previousSchool.text = s['previous_school'] ?? '';
-      _fatherName.text = s['father_name'] ?? '';
-      _fatherNumber.text = s['father_number'] ?? '';
-      _fatherOcc.text = s['father_occupation'] ?? '';
-      _fatherNid.text = s['father_nid'] ?? '';
-      _motherName.text = s['mother_name'] ?? '';
-      _motherNumber.text = s['mother_number'] ?? '';
-      _motherOcc.text = s['mother_occupation'] ?? '';
-      _motherNid.text = s['mother_nid'] ?? '';
-      _guardianName.text = s['guardian_name'] ?? '';
-      _guardianNumber.text = s['guardian_number'] ?? '';
-      _whatsapp.text = s['whatsapp_number'] ?? '';
-      _imo.text = s['imo_number'] ?? '';
-      _email.text = s['email'] ?? '';
-      _facebook.text = s['facebook_id'] ?? '';
-      _instagram.text = s['instagram_id'] ?? '';
-      _tiktok.text = s['tiktok_id'] ?? '';
-      _bkash.text = s['bkash_number'] ?? '';
-      _rocket.text = s['rocket_number'] ?? '';
-      _nogod.text = s['nogod_number'] ?? '';
-      _presentAddr.text = s['present_address'] ?? '';
-      _permanentAddr.text = s['permanent_address'] ?? '';
-      _gender = s['gender'];
-      _bloodGroup = s['blood_group'];
-      _religion = s['religion'];
-      _className = s['class_name'];
-      _section = s['section'];
-      _group = s['group_name'];
-      _status = s['status'] ?? 'Active';
-      _admissionDate = s['admission_date'] ?? '';
+      _studentId.text = s['STUDENT_ID'] ?? '';
+      _name.text = s['NAME'] ?? '';
+      _dob.text = s['DOB'] ?? '';
+      _birthRegNo.text = s['BIRTH_REG_NO'] ?? '';
+      _roll.text = s['ROLL'] ?? '';
+      _previousSchool.text = s['PREVIOUS_SCHOOL'] ?? '';
+      _fatherName.text = s['FATHER_NAME'] ?? '';
+      _fatherNumber.text = s['FATHER_NUMBER'] ?? '';
+      _fatherOcc.text = s['FATHER_OCCUPATION'] ?? '';
+      _fatherNid.text = s['FATHER_NID'] ?? '';
+      _motherName.text = s['MOTHER_NAME'] ?? '';
+      _motherNumber.text = s['MOTHER_NUMBER'] ?? '';
+      _motherOcc.text = s['MOTHER_OCCUPATION'] ?? '';
+      _motherNid.text = s['MOTHER_NID'] ?? '';
+      _guardianName.text = s['GUARDIAN_NAME'] ?? '';
+      _guardianNumber.text = s['GUARDIAN_NUMBER'] ?? '';
+      _whatsapp.text = s['WHATSAPP_NUMBER'] ?? '';
+      _imo.text = s['IMO_NUMBER'] ?? '';
+      _email.text = s['EMAIL'] ?? '';
+      _facebook.text = s['FACEBOOK_ID'] ?? '';
+      _instagram.text = s['INSTAGRAM_ID'] ?? '';
+      _tiktok.text = s['TIKTOK_ID'] ?? '';
+      _bkash.text = s['BKASH_NUMBER'] ?? '';
+      _rocket.text = s['ROCKET_NUMBER'] ?? '';
+      _nogod.text = s['NOGOD_NUMBER'] ?? '';
+      _presentAddr.text = s['PRESENT_ADDRESS'] ?? '';
+      _permanentAddr.text = s['PERMANENT_ADDRESS'] ?? '';
+      _gender = s['GENDER'];
+      _bloodGroup = s['BLOOD_GROUP'];
+      _religion = s['RELIGION'];
+      _className = s['CLASS_NAME'];
+      _section = s['SECTION'];
+      _group = s['GROUP_NAME'];
+      _status = s['STATUS'] ?? 'Active';
+      _admissionDate = s['ADMISSION_DATE'] ?? '';
     }
   }
 
@@ -120,47 +119,46 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-
     setState(() => _saving = true);
     final now = DateTime.now().toIso8601String();
     final data = {
-      'student_id': _studentId.text.trim(),
-      'name': _name.text.trim(),
-      'dob': _dob.text.trim(),
-      'gender': _gender,
-      'blood_group': _bloodGroup,
-      'religion': _religion,
-      'birth_reg_no': _birthRegNo.text.trim(),
-      'class_name': _className,
-      'section': _section,
-      'roll': _roll.text.trim(),
-      'group_name': _group,
-      'admission_date': _admissionDate,
-      'previous_school': _previousSchool.text.trim(),
-      'father_name': _fatherName.text.trim(),
-      'father_number': _fatherNumber.text.trim(),
-      'father_occupation': _fatherOcc.text.trim(),
-      'father_nid': _fatherNid.text.trim(),
-      'mother_name': _motherName.text.trim(),
-      'mother_number': _motherNumber.text.trim(),
-      'mother_occupation': _motherOcc.text.trim(),
-      'mother_nid': _motherNid.text.trim(),
-      'guardian_name': _guardianName.text.trim(),
-      'guardian_number': _guardianNumber.text.trim(),
-      'whatsapp_number': _whatsapp.text.trim(),
-      'imo_number': _imo.text.trim(),
-      'email': _email.text.trim(),
-      'facebook_id': _facebook.text.trim(),
-      'instagram_id': _instagram.text.trim(),
-      'tiktok_id': _tiktok.text.trim(),
-      'bkash_number': _bkash.text.trim(),
-      'rocket_number': _rocket.text.trim(),
-      'nogod_number': _nogod.text.trim(),
-      'present_address': _presentAddr.text.trim(),
-      'permanent_address': _permanentAddr.text.trim(),
-      'status': _status,
-      'updated_at': now,
-      'is_dirty': 1,
+      'STUDENT_ID': _studentId.text.trim(),
+      'NAME': _name.text.trim(),
+      'DOB': _dob.text.trim(),
+      'GENDER': _gender,
+      'BLOOD_GROUP': _bloodGroup,
+      'RELIGION': _religion,
+      'BIRTH_REG_NO': _birthRegNo.text.trim(),
+      'CLASS_NAME': _className,
+      'SECTION': _section,
+      'ROLL': _roll.text.trim(),
+      'GROUP_NAME': _group,
+      'ADMISSION_DATE': _admissionDate,
+      'PREVIOUS_SCHOOL': _previousSchool.text.trim(),
+      'FATHER_NAME': _fatherName.text.trim(),
+      'FATHER_NUMBER': _fatherNumber.text.trim(),
+      'FATHER_OCCUPATION': _fatherOcc.text.trim(),
+      'FATHER_NID': _fatherNid.text.trim(),
+      'MOTHER_NAME': _motherName.text.trim(),
+      'MOTHER_NUMBER': _motherNumber.text.trim(),
+      'MOTHER_OCCUPATION': _motherOcc.text.trim(),
+      'MOTHER_NID': _motherNid.text.trim(),
+      'GUARDIAN_NAME': _guardianName.text.trim(),
+      'GUARDIAN_NUMBER': _guardianNumber.text.trim(),
+      'WHATSAPP_NUMBER': _whatsapp.text.trim(),
+      'IMO_NUMBER': _imo.text.trim(),
+      'EMAIL': _email.text.trim(),
+      'FACEBOOK_ID': _facebook.text.trim(),
+      'INSTAGRAM_ID': _instagram.text.trim(),
+      'TIKTOK_ID': _tiktok.text.trim(),
+      'BKASH_NUMBER': _bkash.text.trim(),
+      'ROCKET_NUMBER': _rocket.text.trim(),
+      'NOGOD_NUMBER': _nogod.text.trim(),
+      'PRESENT_ADDRESS': _presentAddr.text.trim(),
+      'PERMANENT_ADDRESS': _permanentAddr.text.trim(),
+      'STATUS': _status,
+      'UPDATED_AT': now,
+      'IS_DIRTY': 1,
     };
 
     try {
@@ -271,7 +269,6 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            // ===== মৌলিক তথ্য =====
             _sectionTitle('মৌলিক তথ্য'),
             _field('Student ID *', _studentId, hint: 'যেমন: STU001'),
             _field('নাম *', _name),
@@ -294,7 +291,6 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
             _dropdown('ধর্ম', _religion, _religions, (v) => setState(() => _religion = v)),
             _field('জন্ম নিবন্ধন নম্বর', _birthRegNo),
 
-            // ===== একাডেমিক =====
             _sectionTitle('একাডেমিক তথ্য'),
             _dropdown('ক্লাস', _className, _classes, (v) => setState(() => _className = v)),
             _dropdown('শাখা (Section)', _section, _sections, (v) => setState(() => _section = v)),
@@ -325,7 +321,6 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
             ),
             _field('পূর্ববর্তী স্কুল', _previousSchool),
 
-            // ===== পারিবারিক তথ্য =====
             _sectionTitle('পারিবারিক তথ্য'),
             _field('পিতার নাম', _fatherName),
             _field('পিতার নম্বর', _fatherNumber, keyboard: TextInputType.phone),
@@ -338,7 +333,6 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
             _field('অভিভাবকের নাম', _guardianName),
             _field('অভিভাবকের নম্বর', _guardianNumber, keyboard: TextInputType.phone),
 
-            // ===== যোগাযোগ =====
             _sectionTitle('যোগাযোগ'),
             _field('WhatsApp নম্বর', _whatsapp, keyboard: TextInputType.phone),
             _field('Imo নম্বর', _imo, keyboard: TextInputType.phone),
@@ -347,7 +341,6 @@ class _StudentFormScreenState extends State<StudentFormScreen> {
             _field('Instagram ID', _instagram),
             _field('TikTok ID', _tiktok),
 
-            // ===== আর্থিক ও ঠিকানা =====
             _sectionTitle('আর্থিক ও ঠিকানা'),
             _field('Bkash নম্বর', _bkash, keyboard: TextInputType.phone),
             _field('Rocket নম্বর', _rocket, keyboard: TextInputType.phone),
