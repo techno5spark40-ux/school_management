@@ -1,237 +1,243 @@
-import 'package:path/path.dart';
-import 'package:sqflite/sqflite.dart';
+import 'dart:io';
+import 'package:flutter/material.dart';
+import '../database/database_helper.dart';
+import 'student_form_screen.dart';
 
-class DatabaseHelper {
-  static final DatabaseHelper instance = DatabaseHelper._init();
-  static Database? _database;
+class StudentListScreen extends StatefulWidget {
+  const StudentListScreen({super.key});
 
-  DatabaseHelper._init();
+  @override
+  State<StudentListScreen> createState() => _StudentListScreenState();
+}
 
-  Future<Database> get database async {
-    if (_database != null) return _database!;
-    _database = await _initDB('school_management.db');
-    return _database!;
+class _StudentListScreenState extends State<StudentListScreen> {
+  final _db = DatabaseHelper.instance;
+  final _searchController = TextEditingController();
+
+  List<Map<String, dynamic>> _students = [];
+  bool _loading = true;
+  String _searchQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStudents();
   }
 
-  Future<Database> _initDB(String filePath) async {
-    final dbPath = await getDatabasesPath();
-    final path = join(dbPath, filePath);
-    return await openDatabase(
-      path,
-      version: 1,
-      onCreate: _createDB,
+  Future<void> _loadStudents() async {
+    setState(() => _loading = true);
+    final data = _searchQuery.isEmpty
+        ? await _db.getAllStudents()
+        : await _db.searchStudents(_searchQuery);
+    if (!mounted) return;
+    setState(() {
+      _students = data;
+      _loading = false;
+    });
+  }
+
+  Future<void> _openForm({Map<String, dynamic>? existing}) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => StudentFormScreen(existing: existing),
+      ),
     );
+    if (result == true) _loadStudents();
   }
 
-  Future<void> _createDB(Database db, int version) async {
-    // ================= STUDENTS টেবিল =================
-    await db.execute('''
-      CREATE TABLE STUDENTS (
-        ID INTEGER PRIMARY KEY AUTOINCREMENT,
-        STUDENT_ID TEXT UNIQUE NOT NULL,
-        NAME TEXT NOT NULL,
-        PHOTO_PATH TEXT,
-        DOB TEXT,
-        GENDER TEXT,
-        BLOOD_GROUP TEXT,
-        RELIGION TEXT,
-        BIRTH_REG_NO TEXT,
-        CLASS_NAME TEXT,
-        SECTION TEXT,
-        ROLL TEXT,
-        GROUP_NAME TEXT,
-        ADMISSION_DATE TEXT,
-        PREVIOUS_SCHOOL TEXT,
-        FATHER_NAME TEXT,
-        FATHER_NUMBER TEXT,
-        FATHER_OCCUPATION TEXT,
-        FATHER_NID TEXT,
-        MOTHER_NAME TEXT,
-        MOTHER_NUMBER TEXT,
-        MOTHER_OCCUPATION TEXT,
-        MOTHER_NID TEXT,
-        GUARDIAN_NAME TEXT,
-        GUARDIAN_NUMBER TEXT,
-        WHATSAPP_NUMBER TEXT,
-        IMO_NUMBER TEXT,
-        EMAIL TEXT,
-        FACEBOOK_ID TEXT,
-        INSTAGRAM_ID TEXT,
-        TIKTOK_ID TEXT,
-        BKASH_NUMBER TEXT,
-        ROCKET_NUMBER TEXT,
-        NOGOD_NUMBER TEXT,
-        PRESENT_ADDRESS TEXT,
-        PERMANENT_ADDRESS TEXT,
-        STATUS TEXT DEFAULT 'Active',
-        UPDATED_AT TEXT NOT NULL,
-        IS_DIRTY INTEGER DEFAULT 1
-      )
-    ''');
-
-    // ================= TEACHERS টেবিল =================
-    await db.execute('''
-      CREATE TABLE TEACHERS (
-        ID INTEGER PRIMARY KEY AUTOINCREMENT,
-        TEACHER_ID TEXT UNIQUE NOT NULL,
-        NAME TEXT NOT NULL,
-        PHOTO_PATH TEXT,
-        DOB TEXT,
-        GENDER TEXT,
-        BLOOD_GROUP TEXT,
-        NID_NO TEXT,
-        MARITAL_STATUS TEXT,
-        DESIGNATION TEXT,
-        SUBJECTS TEXT,
-        CLASS_TEACHER_OF TEXT,
-        JOINING_DATE TEXT,
-        QUALIFICATION TEXT,
-        EXPERIENCE TEXT,
-        PHONE_NUMBER TEXT,
-        WHATSAPP_NUMBER TEXT,
-        IMO_NUMBER TEXT,
-        EMAIL TEXT,
-        FACEBOOK_ID TEXT,
-        INSTAGRAM_ID TEXT,
-        TIKTOK_ID TEXT,
-        BKASH_NUMBER TEXT,
-        ROCKET_NUMBER TEXT,
-        NOGOD_NUMBER TEXT,
-        PRESENT_ADDRESS TEXT,
-        PERMANENT_ADDRESS TEXT,
-        BANK_ACCOUNT_NUMBER TEXT,
-        STATUS TEXT DEFAULT 'Active',
-        UPDATED_AT TEXT NOT NULL,
-        IS_DIRTY INTEGER DEFAULT 1
-      )
-    ''');
-  }
-
-  // ================= STUDENT CRUD =================
-  Future<int> insertStudent(Map<String, dynamic> row) async {
-    final db = await database;
-    return db.insert('STUDENTS', row, conflictAlgorithm: ConflictAlgorithm.replace);
-  }
-
-  Future<List<Map<String, dynamic>>> getAllStudents() async {
-    final db = await database;
-    return db.query('STUDENTS', orderBy: 'NAME ASC');
-  }
-
-  Future<List<Map<String, dynamic>>> searchStudents(String query) async {
-    final db = await database;
-    return db.query(
-      'STUDENTS',
-      where: 'NAME LIKE ? OR STUDENT_ID LIKE ? OR CLASS_NAME LIKE ?',
-      whereArgs: ['%$query%', '%$query%', '%$query%'],
-      orderBy: 'NAME ASC',
+  Future<void> _confirmDelete(Map<String, dynamic> student) async {
+    final name = student['NAME'] ?? '';
+    final sid = student['STUDENT_ID'] ?? '';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('মুছে ফেলবেন?'),
+        content: Text('"$name" ($sid) স্থায়ীভাবে মুছে যাবে।'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('না'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('হ্যাঁ, মুছুন'),
+          ),
+        ],
+      ),
     );
+
+    if (confirmed == true) {
+      final docs = await _db.getDocuments('student', sid);
+      for (final d in docs) {
+        await _db.deleteDocument(d['ID'] as int);
+      }
+      await _db.deleteStudent(sid);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$name মুছে ফেলা হয়েছে')),
+      );
+      _loadStudents();
+    }
   }
 
-  Future<Map<String, dynamic>?> getStudentById(String studentId) async {
-    final db = await database;
-    final rows = await db.query(
-      'STUDENTS',
-      where: 'STUDENT_ID = ?',
-      whereArgs: [studentId],
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('ছাত্র তালিকা'),
+        backgroundColor: Colors.indigo,
+        foregroundColor: Colors.white,
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                hintText: 'নাম, ID বা ক্লাস দিয়ে খুঁজুন...',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searchQuery.isNotEmpty
+                    ? IconButton(
+                        icon: const Icon(Icons.clear),
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                          _loadStudents();
+                        },
+                      )
+                    : null,
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                contentPadding: const EdgeInsets.symmetric(vertical: 8),
+              ),
+              onChanged: (value) {
+                setState(() => _searchQuery = value.trim());
+                _loadStudents();
+              },
+            ),
+          ),
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : _students.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.people_outline, size: 80, color: Colors.grey.shade300),
+                            const SizedBox(height: 16),
+                            Text(
+                              _searchQuery.isEmpty
+                                  ? 'এখনো কোনো ছাত্র যোগ করা হয়নি'
+                                  : '"$_searchQuery" খুঁজে পাওয়া যায়নি',
+                              style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
+                            ),
+                            const SizedBox(height: 8),
+                            if (_searchQuery.isEmpty)
+                              Text(
+                                'নিচের + বাটনে ট্যাপ করে নতুন ছাত্র যোগ করুন',
+                                style: TextStyle(fontSize: 13, color: Colors.grey.shade500),
+                              ),
+                          ],
+                        ),
+                      )
+                    : RefreshIndicator(
+                        onRefresh: _loadStudents,
+                        child: ListView.builder(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          itemCount: _students.length,
+                          itemBuilder: (context, index) {
+                            final s = _students[index];
+                            final name = s['NAME'] ?? 'নাম নেই';
+                            final sid = s['STUDENT_ID'] ?? '';
+                            final cls = s['CLASS_NAME'] ?? '';
+                            final phone = s['WHATSAPP_NUMBER'] ?? s['GUARDIAN_NUMBER'] ?? '';
+                            final status = s['STATUS'] ?? 'Active';
+                            final photoPath = s['PHOTO_PATH'];
+                            final isActive = status == 'Active';
+                            final hasPhoto = photoPath != null && File(photoPath).existsSync();
+
+                            return Card(
+                              margin: const EdgeInsets.symmetric(vertical: 6),
+                              child: InkWell(
+                                onTap: () => _openForm(existing: s),
+                                borderRadius: BorderRadius.circular(12),
+                                child: ListTile(
+                                  leading: CircleAvatar(
+                                    backgroundColor: isActive ? Colors.indigo.shade100 : Colors.grey.shade300,
+                                    backgroundImage: hasPhoto ? FileImage(File(photoPath)) : null,
+                                    child: !hasPhoto
+                                        ? Text(
+                                            name.isNotEmpty ? name[0].toUpperCase() : '?',
+                                            style: TextStyle(
+                                              color: isActive ? Colors.indigo.shade700 : Colors.grey.shade700,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          )
+                                        : null,
+                                  ),
+                                  title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                                  subtitle: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('ID: $sid${cls.isNotEmpty ? '  •  ক্লাস: $cls' : ''}'),
+                                      if (phone.isNotEmpty) Text('📞 $phone'),
+                                    ],
+                                  ),
+                                  trailing: PopupMenuButton<String>(
+                                    onSelected: (action) {
+                                      if (action == 'edit') {
+                                        _openForm(existing: s);
+                                      } else if (action == 'delete') {
+                                        _confirmDelete(s);
+                                      }
+                                    },
+                                    itemBuilder: (_) => [
+                                      const PopupMenuItem(
+                                        value: 'edit',
+                                        child: Row(
+                                          children: [
+                                            Icon(Icons.edit, size: 18),
+                                            SizedBox(width: 8),
+                                            Text('এডিট'),
+                                          ],
+                                        ),
+                                      ),
+                                      const PopupMenuItem(
+                                        value: 'delete',
+                                        child: Row(
+                                          children: [
+                                            Icon(Icons.delete, size: 18, color: Colors.red),
+                                            SizedBox(width: 8),
+                                            Text('মুছুন', style: TextStyle(color: Colors.red)),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _openForm(),
+        icon: const Icon(Icons.add),
+        label: const Text('নতুন ছাত্র'),
+        backgroundColor: Colors.indigo,
+      ),
     );
-    return rows.isEmpty ? null : rows.first;
-  }
-
-  Future<Map<String, dynamic>?> findStudentByNameOrId(String input) async {
-    final db = await database;
-    final rows = await db.query(
-      'STUDENTS',
-      where: 'LOWER(STUDENT_ID) = ? OR LOWER(NAME) = ?',
-      whereArgs: [input.toLowerCase(), input.toLowerCase()],
-    );
-    return rows.isEmpty ? null : rows.first;
-  }
-
-  Future<int> updateStudent(Map<String, dynamic> row) async {
-    final db = await database;
-    return db.update(
-      'STUDENTS',
-      row,
-      where: 'STUDENT_ID = ?',
-      whereArgs: [row['STUDENT_ID']],
-    );
-  }
-
-  Future<int> deleteStudent(String studentId) async {
-    final db = await database;
-    return db.delete('STUDENTS', where: 'STUDENT_ID = ?', whereArgs: [studentId]);
-  }
-
-  Future<int> countStudents({String? status}) async {
-    final db = await database;
-    final result = status == null
-        ? await db.rawQuery('SELECT COUNT(*) as c FROM STUDENTS')
-        : await db.rawQuery('SELECT COUNT(*) as c FROM STUDENTS WHERE STATUS = ?', [status]);
-    return Sqflite.firstIntValue(result) ?? 0;
-  }
-
-  // ================= TEACHER CRUD =================
-  Future<int> insertTeacher(Map<String, dynamic> row) async {
-    final db = await database;
-    return db.insert('TEACHERS', row, conflictAlgorithm: ConflictAlgorithm.replace);
-  }
-
-  Future<List<Map<String, dynamic>>> getAllTeachers() async {
-    final db = await database;
-    return db.query('TEACHERS', orderBy: 'NAME ASC');
-  }
-
-  Future<List<Map<String, dynamic>>> searchTeachers(String query) async {
-    final db = await database;
-    return db.query(
-      'TEACHERS',
-      where: 'NAME LIKE ? OR TEACHER_ID LIKE ? OR DESIGNATION LIKE ?',
-      whereArgs: ['%$query%', '%$query%', '%$query%'],
-      orderBy: 'NAME ASC',
-    );
-  }
-
-  Future<Map<String, dynamic>?> getTeacherById(String teacherId) async {
-    final db = await database;
-    final rows = await db.query(
-      'TEACHERS',
-      where: 'TEACHER_ID = ?',
-      whereArgs: [teacherId],
-    );
-    return rows.isEmpty ? null : rows.first;
-  }
-
-  Future<Map<String, dynamic>?> findTeacherByNameOrId(String input) async {
-    final db = await database;
-    final rows = await db.query(
-      'TEACHERS',
-      where: 'LOWER(TEACHER_ID) = ? OR LOWER(NAME) = ?',
-      whereArgs: [input.toLowerCase(), input.toLowerCase()],
-    );
-    return rows.isEmpty ? null : rows.first;
-  }
-
-  Future<int> updateTeacher(Map<String, dynamic> row) async {
-    final db = await database;
-    return db.update(
-      'TEACHERS',
-      row,
-      where: 'TEACHER_ID = ?',
-      whereArgs: [row['TEACHER_ID']],
-    );
-  }
-
-  Future<int> deleteTeacher(String teacherId) async {
-    final db = await database;
-    return db.delete('TEACHERS', where: 'TEACHER_ID = ?', whereArgs: [teacherId]);
-  }
-
-  Future<int> countTeachers({String? status}) async {
-    final db = await database;
-    final result = status == null
-        ? await db.rawQuery('SELECT COUNT(*) as c FROM TEACHERS')
-        : await db.rawQuery('SELECT COUNT(*) as c FROM TEACHERS WHERE STATUS = ?', [status]);
-    return Sqflite.firstIntValue(result) ?? 0;
   }
 }

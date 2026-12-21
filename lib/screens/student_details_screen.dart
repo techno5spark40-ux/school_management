@@ -1,13 +1,50 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import '../database/database_helper.dart';
 
-class StudentDetailsScreen extends StatelessWidget {
+class StudentDetailsScreen extends StatefulWidget {
   final Map<String, dynamic> student;
   const StudentDetailsScreen({super.key, required this.student});
 
   @override
+  State<StudentDetailsScreen> createState() => _StudentDetailsScreenState();
+}
+
+class _StudentDetailsScreenState extends State<StudentDetailsScreen> {
+  final _db = DatabaseHelper.instance;
+  List<Map<String, dynamic>> _documents = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDocs();
+  }
+
+  Future<void> _loadDocs() async {
+    final sid = widget.student['STUDENT_ID'] ?? '';
+    final docs = await _db.getDocuments('student', sid);
+    if (!mounted) return;
+    setState(() => _documents = docs);
+  }
+
+  void _openImage(String path) {
+    showDialog(
+      context: context,
+      builder: (_) => Dialog(
+        child: InteractiveViewer(
+          child: Image.file(File(path)),
+        ),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final student = widget.student;
     final name = student['NAME'] ?? '';
     final sid = student['STUDENT_ID'] ?? '';
+    final photoPath = student['PHOTO_PATH'];
+    final hasPhoto = photoPath != null && File(photoPath).existsSync();
 
     return Scaffold(
       appBar: AppBar(
@@ -25,7 +62,6 @@ class StudentDetailsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // হেডার কার্ড
           Card(
             elevation: 3,
             child: Padding(
@@ -33,27 +69,20 @@ class StudentDetailsScreen extends StatelessWidget {
               child: Column(
                 children: [
                   CircleAvatar(
-                    radius: 40,
+                    radius: 45,
                     backgroundColor: Colors.indigo.shade100,
-                    child: Text(
-                      name.isNotEmpty ? name[0].toUpperCase() : '?',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.indigo.shade700,
-                      ),
-                    ),
+                    backgroundImage: hasPhoto ? FileImage(File(photoPath)) : null,
+                    child: !hasPhoto
+                        ? Text(
+                            name.isNotEmpty ? name[0].toUpperCase() : '?',
+                            style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.indigo.shade700),
+                          )
+                        : null,
                   ),
                   const SizedBox(height: 12),
-                  Text(
-                    name,
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                  ),
+                  Text(name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
-                  Text(
-                    'ID: $sid',
-                    style: TextStyle(color: Colors.grey.shade600),
-                  ),
+                  Text('ID: $sid', style: TextStyle(color: Colors.grey.shade600)),
                 ],
               ),
             ),
@@ -106,6 +135,49 @@ class StudentDetailsScreen extends StatelessWidget {
             _row('বর্তমান ঠিকানা', student['PRESENT_ADDRESS']),
             _row('স্থায়ী ঠিকানা', student['PERMANENT_ADDRESS']),
           ]),
+
+          // ডকুমেন্ট সেকশন
+          Card(
+            margin: const EdgeInsets.only(bottom: 12),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'ডকুমেন্টসমূহ',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.indigo.shade700),
+                  ),
+                  const Divider(),
+                  if (_documents.isEmpty)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 6),
+                      child: Text('কোনো ডকুমেন্ট নেই'),
+                    )
+                  else
+                    ..._documents.map((d) {
+                      final path = d['FILE_PATH'] ?? '';
+                      final exists = File(path).existsSync();
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.description, color: Colors.indigo),
+                          title: Text(d['DOC_TYPE'] ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
+                          subtitle: Text(d['FILE_NAME'] ?? '', style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+                          trailing: exists
+                              ? IconButton(
+                                  icon: const Icon(Icons.open_in_new),
+                                  onPressed: () => _openImage(path),
+                                )
+                              : const Icon(Icons.error, color: Colors.red),
+                        ),
+                      );
+                    }),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -121,11 +193,7 @@ class StudentDetailsScreen extends StatelessWidget {
           children: [
             Text(
               title,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.indigo.shade700,
-              ),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.indigo.shade700),
             ),
             const Divider(),
             ...children,
@@ -144,16 +212,10 @@ class StudentDetailsScreen extends StatelessWidget {
         children: [
           SizedBox(
             width: 120,
-            child: Text(
-              label,
-              style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
-            ),
+            child: Text(label, style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
           ),
           Expanded(
-            child: Text(
-              value.toString(),
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-            ),
+            child: Text(value.toString(), style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
           ),
         ],
       ),
