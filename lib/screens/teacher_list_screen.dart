@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import '../database/database_helper.dart';
 import 'teacher_form_screen.dart';
@@ -42,9 +43,7 @@ class _TeacherListScreenState extends State<TeacherListScreen> {
         builder: (_) => TeacherFormScreen(existing: existing),
       ),
     );
-    if (result == true) {
-      _loadTeachers();
-    }
+    if (result == true) _loadTeachers();
   }
 
   Future<void> _confirmDelete(Map<String, dynamic> teacher) async {
@@ -70,6 +69,10 @@ class _TeacherListScreenState extends State<TeacherListScreen> {
     );
 
     if (confirmed == true) {
+      final docs = await _db.getDocuments('teacher', tid);
+      for (final d in docs) {
+        await _db.deleteDocument(d['ID'] as int);
+      }
       await _db.deleteTeacher(tid);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -95,7 +98,6 @@ class _TeacherListScreenState extends State<TeacherListScreen> {
       ),
       body: Column(
         children: [
-          // সার্চ বার
           Padding(
             padding: const EdgeInsets.all(12),
             child: TextField(
@@ -113,9 +115,7 @@ class _TeacherListScreenState extends State<TeacherListScreen> {
                         },
                       )
                     : null,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                 contentPadding: const EdgeInsets.symmetric(vertical: 8),
               ),
               onChanged: (value) {
@@ -124,8 +124,6 @@ class _TeacherListScreenState extends State<TeacherListScreen> {
               },
             ),
           ),
-
-          // তালিকা
           Expanded(
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
@@ -134,29 +132,19 @@ class _TeacherListScreenState extends State<TeacherListScreen> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(
-                              Icons.person_outline,
-                              size: 80,
-                              color: Colors.grey.shade300,
-                            ),
+                            Icon(Icons.person_outline, size: 80, color: Colors.grey.shade300),
                             const SizedBox(height: 16),
                             Text(
                               _searchQuery.isEmpty
                                   ? 'এখনো কোনো শিক্ষক যোগ করা হয়নি'
                                   : '"$_searchQuery" খুঁজে পাওয়া যায়নি',
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: Colors.grey.shade600,
-                              ),
+                              style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
                             ),
                             const SizedBox(height: 8),
                             if (_searchQuery.isEmpty)
                               Text(
                                 'নিচের + বাটনে ট্যাপ করে নতুন শিক্ষক যোগ করুন',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: Colors.grey.shade500,
-                                ),
+                                style: TextStyle(fontSize: 13, color: Colors.grey.shade500),
                               ),
                           ],
                         ),
@@ -173,7 +161,9 @@ class _TeacherListScreenState extends State<TeacherListScreen> {
                             final desig = t['DESIGNATION'] ?? '';
                             final phone = t['PHONE_NUMBER'] ?? '';
                             final status = t['STATUS'] ?? 'Active';
+                            final photoPath = t['PHOTO_PATH'];
                             final isActive = status == 'Active';
+                            final hasPhoto = photoPath != null && File(photoPath).existsSync();
 
                             return Card(
                               margin: const EdgeInsets.symmetric(vertical: 6),
@@ -182,33 +172,23 @@ class _TeacherListScreenState extends State<TeacherListScreen> {
                                 borderRadius: BorderRadius.circular(12),
                                 child: ListTile(
                                   leading: CircleAvatar(
-                                    backgroundColor: isActive
-                                        ? Colors.teal.shade100
-                                        : Colors.grey.shade300,
-                                    child: Text(
-                                      name.isNotEmpty
-                                          ? name[0].toUpperCase()
-                                          : '?',
-                                      style: TextStyle(
-                                        color: isActive
-                                            ? Colors.teal.shade700
-                                            : Colors.grey.shade700,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
+                                    backgroundColor: isActive ? Colors.teal.shade100 : Colors.grey.shade300,
+                                    backgroundImage: hasPhoto ? FileImage(File(photoPath)) : null,
+                                    child: !hasPhoto
+                                        ? Text(
+                                            name.isNotEmpty ? name[0].toUpperCase() : '?',
+                                            style: TextStyle(
+                                              color: isActive ? Colors.teal.shade700 : Colors.grey.shade700,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          )
+                                        : null,
                                   ),
-                                  title: Text(
-                                    name,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
+                                  title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
                                   subtitle: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(
-                                        'ID: $tid${desig.isNotEmpty ? '  •  $desig' : ''}',
-                                      ),
+                                      Text('ID: $tid${desig.isNotEmpty ? '  •  $desig' : ''}'),
                                       if (phone.isNotEmpty) Text('📞 $phone'),
                                     ],
                                   ),

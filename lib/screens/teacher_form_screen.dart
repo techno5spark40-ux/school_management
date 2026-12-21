@@ -1,6 +1,8 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../database/database_helper.dart';
+import '../services/file_service.dart';
 
 class TeacherFormScreen extends StatefulWidget {
   final Map<String, dynamic>? existing;
@@ -13,8 +15,8 @@ class TeacherFormScreen extends StatefulWidget {
 class _TeacherFormScreenState extends State<TeacherFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _db = DatabaseHelper.instance;
+  final _fileService = FileService.instance;
 
-  // Controllers
   final _teacherId = TextEditingController();
   final _name = TextEditingController();
   final _dob = TextEditingController();
@@ -37,12 +39,16 @@ class _TeacherFormScreenState extends State<TeacherFormScreen> {
   final _presentAddr = TextEditingController();
   final _permanentAddr = TextEditingController();
   final _bankAccount = TextEditingController();
+  final _docNameController = TextEditingController();
 
   String? _gender;
   String? _bloodGroup;
   String? _maritalStatus;
   String? _status = 'Active';
   String _joiningDate = '';
+
+  String? _photoPath;
+  final List<Map<String, dynamic>> _documents = [];
 
   bool _isEdit = false;
   bool _saving = false;
@@ -84,7 +90,27 @@ class _TeacherFormScreenState extends State<TeacherFormScreen> {
       _maritalStatus = t['MARITAL_STATUS'];
       _status = t['STATUS'] ?? 'Active';
       _joiningDate = t['JOINING_DATE'] ?? '';
+      _photoPath = t['PHOTO_PATH'];
+      _loadDocuments();
     }
+  }
+
+  Future<void> _loadDocuments() async {
+    final tid = _teacherId.text.trim();
+    if (tid.isEmpty) return;
+    final docs = await _db.getDocuments('teacher', tid);
+    if (!mounted) return;
+    setState(() {
+      _documents.clear();
+      for (final d in docs) {
+        _documents.add({
+          'id': d['ID'],
+          'doc_type': d['DOC_TYPE'],
+          'file_path': d['FILE_PATH'],
+          'file_name': d['FILE_NAME'],
+        });
+      }
+    });
   }
 
   Future<void> _pickDate(TextEditingController c) async {
@@ -99,6 +125,93 @@ class _TeacherFormScreenState extends State<TeacherFormScreen> {
     }
   }
 
+  void _showPhotoOptions() {
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('গ্যালারি থেকে নিন'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickPhoto();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.camera_alt),
+              title: const Text('ক্যামেরা দিয়ে তুলুন'),
+              onTap: () {
+                Navigator.pop(ctx);
+                _pickPhoto(fromCamera: true);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickPhoto({bool fromCamera = false}) async {
+    try {
+      final path = await _fileService.pickImage(fromCamera: fromCamera);
+      if (path != null) {
+        setState(() => _photoPath = path);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('ছবি নিতে সমস্যা: $e')),
+      );
+    }
+  }
+
+  Future<void> _addDocument() async {
+    try {
+      final path = await _fileService.pickDocument();
+      if (path == null) return;
+      if (!mounted) return;
+      _docNameController.clear();
+      final name = await showDialog<String>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('ডকুমেন্টের নাম'),
+          content: TextField(
+            controller: _docNameController,
+            decoration: const InputDecoration(
+              hintText: 'যেমন: NID, সনদপত্র',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('বাতিল'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, _docNameController.text.trim()),
+              child: const Text('যোগ করুন'),
+            ),
+          ],
+        ),
+      );
+      if (name == null || name.isEmpty) return;
+      setState(() {
+        _documents.add({
+          'doc_type': name,
+          'file_path': path,
+          'file_name': path.split('/').last,
+        });
+      });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('ডকুমেন্ট যোগ করতে সমস্যা: $e')),
+      );
+    }
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
@@ -106,6 +219,7 @@ class _TeacherFormScreenState extends State<TeacherFormScreen> {
     final data = {
       'TEACHER_ID': _teacherId.text.trim(),
       'NAME': _name.text.trim(),
+      'PHOTO_PATH': _photoPath,
       'DOB': _dob.text.trim(),
       'GENDER': _gender,
       'BLOOD_GROUP': _bloodGroup,
@@ -141,6 +255,24 @@ class _TeacherFormScreenState extends State<TeacherFormScreen> {
       } else {
         await _db.insertTeacher(data);
       }
+
+      final tid = _teacherId.text.trim();
+      final existingDocs = await _db.getDocuments('teacher', tid);
+      for (final d in existingDocs) {
+        await _db.deleteDocument(d['ID'] as int);
+      }
+      for (final d in _documents) {
+        await _db.insertDocument({
+          'OWNER_TYPE': 'teacher',
+          'OWNER_ID': tid,
+          'DOC_TYPE': d['doc_type'],
+          'FILE_PATH': d['file_path'],
+          'FILE_NAME': d['file_name'],
+          'UPDATED_AT': now,
+          'IS_DIRTY': 1,
+        });
+      }
+
       if (!mounted) return;
       Navigator.pop(context, true);
     } catch (e) {
@@ -176,6 +308,7 @@ class _TeacherFormScreenState extends State<TeacherFormScreen> {
     _presentAddr.dispose();
     _permanentAddr.dispose();
     _bankAccount.dispose();
+    _docNameController.dispose();
     super.dispose();
   }
 
@@ -238,7 +371,44 @@ class _TeacherFormScreenState extends State<TeacherFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            // ===== মৌলিক তথ্য =====
+            // ===== ছবি =====
+            Center(
+              child: Stack(
+                children: [
+                  CircleAvatar(
+                    radius: 55,
+                    backgroundColor: Colors.teal.shade100,
+                    backgroundImage: _photoPath != null && File(_photoPath!).existsSync()
+                        ? FileImage(File(_photoPath!))
+                        : null,
+                    child: _photoPath == null || !File(_photoPath!).existsSync()
+                        ? Icon(Icons.person, size: 55, color: Colors.teal.shade400)
+                        : null,
+                  ),
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: GestureDetector(
+                      onTap: _showPhotoOptions,
+                      child: const CircleAvatar(
+                        radius: 18,
+                        backgroundColor: Colors.indigo,
+                        child: Icon(Icons.camera_alt, size: 18, color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (_photoPath != null)
+              Center(
+                child: TextButton(
+                  onPressed: () => setState(() => _photoPath = null),
+                  child: const Text('ছবি মুছুন', style: TextStyle(color: Colors.red)),
+                ),
+              ),
+
+            // ===== মৌলিক =====
             _sectionTitle('মৌলিক তথ্য'),
             _field('Teacher ID *', _teacherId, hint: 'যেমন: TCH001'),
             _field('নাম *', _name),
@@ -261,10 +431,10 @@ class _TeacherFormScreenState extends State<TeacherFormScreen> {
             _field('NID নম্বর', _nidNo, keyboard: TextInputType.number),
             _dropdown('বৈবাহিক অবস্থা', _maritalStatus, _maritalStatuses, (v) => setState(() => _maritalStatus = v)),
 
-            // ===== পেশাগত তথ্য =====
+            // ===== পেশাগত =====
             _sectionTitle('পেশাগত তথ্য'),
             _field('পদবি (Designation)', _designation, hint: 'যেমন: সহকারী শিক্ষক'),
-            _field('বিষয়সমূহ (Subjects)', _subjects, hint: 'যেমন: গণিত, ইংরেজি'),
+            _field('বিষয়সমূহ', _subjects, hint: 'যেমন: গণিত, ইংরেজি'),
             _field('ক্লাস টিচার অফ', _classTeacherOf, hint: 'যেমন: Class 6 A'),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
@@ -309,11 +479,39 @@ class _TeacherFormScreenState extends State<TeacherFormScreen> {
             _field('Nagad নম্বর', _nogod, keyboard: TextInputType.phone),
             _field('ব্যাংক অ্যাকাউন্ট নম্বর', _bankAccount),
 
-            // ===== ঠিকানা ও স্ট্যাটাস =====
+            // ===== ঠিকানা =====
             _sectionTitle('ঠিকানা ও স্ট্যাটাস'),
             _field('বর্তমান ঠিকানা', _presentAddr),
             _field('স্থায়ী ঠিকানা', _permanentAddr),
             _dropdown('স্ট্যাটাস', _status, ['Active', 'Inactive'], (v) => setState(() => _status = v)),
+
+            // ===== ডকুমেন্ট =====
+            _sectionTitle('ডকুমেন্টসমূহ'),
+            if (_documents.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  'কোনো ডকুমেন্ট যোগ করা হয়নি',
+                  style: TextStyle(color: Colors.grey.shade600),
+                ),
+              ),
+            ..._documents.map((d) => Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.description, color: Colors.indigo),
+                    title: Text(d['doc_type'] ?? ''),
+                    subtitle: Text(d['file_name'] ?? ''),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete, color: Colors.red),
+                      onPressed: () => setState(() => _documents.remove(d)),
+                    ),
+                  ),
+                )),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _addDocument,
+              icon: const Icon(Icons.attach_file),
+              label: const Text('ডকুমেন্ট যোগ করুন'),
+            ),
 
             const SizedBox(height: 24),
             SizedBox(
